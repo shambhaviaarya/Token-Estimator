@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Token estimator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="masthead">
+        <p class="eyebrow">Local tool · no API call</p>
+        <h1>Token estimator</h1>
+        <p class="lede">
+          Count tokens with <code>tiktoken</code> and estimate OpenAI cost before you send a request.
+          Output cost is a guess based on how long you think the reply will be.
+        </p>
+      </header>
+
+      <main class="layout">
+        <section class="panel" aria-labelledby="input-heading">
+          <h2 id="input-heading">Prompt</h2>
+
+          <label class="field-label" for="prompt">Text</label>
+          <textarea id="prompt" name="prompt" rows="12" placeholder="Paste a prompt, or load a .txt file."></textarea>
+
+          <div class="toolbar">
+            <label class="file-btn">
+              Load .txt
+              <input id="file-input" type="file" accept=".txt,text/plain" />
+            </label>
+            <p id="char-count" class="meta">0 characters</p>
+          </div>
+
+          <div class="controls">
+            <div>
+              <label class="field-label" for="model">Model</label>
+              <select id="model">
+                <option value="all" selected>Compare all models</option>
+                {% for model in models %}
+                <option value="{{ model.name }}">{{ model.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="output-tokens">Expected output tokens</label>
+              <input id="output-tokens" type="number" min="0" step="1" value="150" />
+            </div>
+          </div>
+
+          <button id="estimate-btn" type="button">Estimate cost</button>
+          <p id="error" class="error" hidden></p>
+        </section>
+
+        <section class="panel results" aria-labelledby="results-heading">
+          <h2 id="results-heading">Estimate</h2>
+          <p id="note" class="meta">Run an estimate to see token counts and USD cost.</p>
+          <div id="cards" class="cards"></div>
+          <table id="table" hidden>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Input tokens</th>
+                <th class="num">Expected output</th>
+                <th class="num">Input $</th>
+                <th class="num">Output $ (est.)</th>
+                <th class="num">Total $ (est.)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </main>
+
+      <aside class="prices">
+        <h2>Price table</h2>
+        <p class="meta">
+          USD per 1 million tokens. Confirm on
+          <a href="https://platform.openai.com/docs/pricing" rel="noreferrer">OpenAI’s pricing page</a>
+          before trusting a dollar amount. Add models in <code>estimator.py</code>.
+        </p>
+        <ul>
+          {% for model in models %}
+          <li>
+            <strong>{{ model.name }}</strong>
+            <span>input ${{ "%.2f"|format(model.input) }} · output ${{ "%.2f"|format(model.output) }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </aside>
+
+      <footer>
+        <p>Run with <code>python app.py</code> using the project <code>.venv</code>, then open <code>http://127.0.0.1:5000</code>.</p>
+      </footer>
+    </div>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+You are helping a beginner learn LLM engineering.
+
+Write a short study plan for someone who wants to estimate API costs before
+calling OpenAI models. Cover tokens, pricing per million tokens, and why output
+length is only an estimate until the model actually replies.
+
+Keep the tone practical. Use simple language. End with three review questions
+the student can answer without looking at notes.
